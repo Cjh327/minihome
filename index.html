@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MiniHome" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>MiniHome · 全屋3D中控</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icon.svg" alt="MiniHome" class="brand-icon" />
+      <span class="brand-name">MiniHome</span>
+      <span class="brand-unit">02户</span>
+    </div>
+
+    <nav id="room-tabs" class="room-tabs" aria-label="房间视角切换"></nav>
+
+    <div class="topbar-right">
+      <div id="sim-switch-wrap" class="sim-switch-label" title="切换本地模拟与真实设备连接">
+        <span>本地模拟</span>
+        <button id="sim-switch" type="button" class="ios-switch is-on" aria-label="本地模拟开关"></button>
+      </div>
+      <button id="open-settings-btn" type="button" class="icon-btn" title="iPad全屏指南与保利智家/HA连接设置">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 左侧系统导航栏 -->
+  <aside class="sidenav" aria-label="系统分类导航">
+    <button type="button" class="nav-item is-active" data-nav="sandbox">
+      <span class="nav-ico">🏠</span>
+      <span class="nav-txt">全景</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="lights">
+      <span class="nav-ico">💡</span>
+      <span class="nav-txt">灯光</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="curtains">
+      <span class="nav-ico">🪟</span>
+      <span class="nav-txt">窗帘</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="climates">
+      <span class="nav-ico">❄️</span>
+      <span class="nav-txt">空调</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="energy">
+      <span class="nav-ico">⚡</span>
+      <span class="nav-txt">能源</span>
+    </button>
+  </aside>
+
+  <!-- 3D 主舞台与子看板 -->
+  <main class="stage">
+    <div id="canvas-wrap" class="canvas-wrap"></div>
+    <div id="overlay-badges" class="overlay-badges"></div>
+
+    <!-- 左上角环境与状态 HUD -->
+    <div class="hud-topleft">
+      <div id="sim-banner" class="sim-banner"></div>
+      <div id="env-pills" class="env-pills"></div>
+    </div>
+
+    <!-- 右侧悬浮控制面板 -->
+    <section id="right-drawer" class="right-drawer" aria-label="房间与全屋控制">
+      <div class="drawer-header">
+        <span id="drawer-title" class="drawer-title">全屋控制</span>
+        <button id="drawer-collapse-btn" type="button" class="icon-btn" title="收起侧栏" style="width:28px;height:28px;font-size:13px;">◫</button>
+      </div>
+
+      <div class="drawer-subtabs">
+        <button type="button" class="subtab-btn is-active" data-subtab="lights">💡 灯光</button>
+        <button type="button" class="subtab-btn" data-subtab="curtains">🪟 窗帘</button>
+        <button type="button" class="subtab-btn" data-subtab="climates">❄️ 空调</button>
+        <button type="button" class="subtab-btn" data-subtab="scenes">✨ 场景</button>
+      </div>
+
+      <div id="drawer-quickbar" class="drawer-quickbar"></div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </section>
+
+    <button id="drawer-reopen-btn" type="button" class="drawer-reopen-btn">◫ 展开控制</button>
+
+    <!-- 底部悬浮 3D 工具栏 -->
+    <div class="bottom-dock">
+      <button id="dock-reset" type="button" class="dock-btn" title="复位全屋轴测视角">🏠 全屋</button>
+      <button id="dock-topdown" type="button" class="dock-btn" title="切换正俯视户型平面">📐 俯视</button>
+      <span class="dock-sep"></span>
+      <button id="dock-zoom-out" type="button" class="dock-btn" title="缩小">−</button>
+      <button id="dock-zoom-in" type="button" class="dock-btn" title="放大">＋</button>
+      <span class="dock-sep"></span>
+      <button id="dock-badges" type="button" class="dock-btn is-active" title="显示/隐藏 3D 房间快捷气泡">🏷 房签</button>
+      <button id="dock-daymode" type="button" class="dock-btn" title="切换夜景光影与日间采光">🌙 夜景光影</button>
+    </div>
+
+    <!-- 灯光 / 窗帘 / 空调 / 能源 全屏子看板 -->
+    <section id="deck-panel" class="deck-panel"></section>
+  </main>
+
+  <!-- iPad 上墙与 Home Assistant 连接设置弹窗 -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong style="font-size:15px;">MiniHome 设置与上墙向导</strong>
+          <div class="mode-chips" style="margin-left:8px;">
+            <button type="button" class="mode-chip is-selected" data-modal-tab="ipad">📱 iPad 全屏上墙</button>
+            <button type="button" class="mode-chip" data-modal-tab="ha">🔌 保利智家 / HA 实机接入</button>
+          </div>
+        </div>
+        <button id="modal-close-btn" type="button" class="icon-btn" style="width:28px;height:28px;">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
